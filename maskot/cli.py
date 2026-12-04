@@ -4,13 +4,37 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from . import __version__
+
+
+class UserError(Exception):
+    """A problem the person can fix; printed without a traceback, exit code 2."""
+
+
+def _user_errors():
+    from .mascot import MascotError
+    from .media import MediaError
+    from .plan import PlanError
+    from .render import RenderError
+    from .words import WordsError
+    return (UserError, MascotError, MediaError, PlanError, RenderError, WordsError)
 
 
 def _not_implemented(args: argparse.Namespace) -> int:
     print(f"maskot {args.command}: not implemented", file=sys.stderr)
     return 1
+
+
+def cmd_render(args: argparse.Namespace) -> int:
+    from .plan import load_plan
+    from .render import render
+    plan = load_plan(args.plan)
+    out = Path(args.output) if args.output else Path(args.plan).with_suffix(".mp4")
+    render(plan, out, start=args.start, end=args.end, audio=not args.no_audio, progress=not args.quiet)
+    print(out)
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -35,9 +59,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("audio")
     s.set_defaults(func=_not_implemented)
 
-    s = sub.add_parser("render", help="render a plan.json to mp4, mov or webm")
-    s.add_argument("plan")
-    s.set_defaults(func=_not_implemented)
+    s = sub.add_parser("render", help="render a plan.json to mp4, mov (ProRes 4444, alpha) or webm (VP9, alpha)")
+    s.add_argument("plan", help="plan.json")
+    s.add_argument("-o", "--output", help="output file (.mp4, .mov or .webm); default: next to the plan, .mp4")
+    s.add_argument("--from", dest="start", type=float, help="start time in seconds")
+    s.add_argument("--to", dest="end", type=float, help="end time in seconds")
+    s.add_argument("--no-audio", action="store_true", help="leave the audio out of the video")
+    s.add_argument("-q", "--quiet", action="store_true", help="no progress line")
+    s.set_defaults(func=cmd_render)
 
     s = sub.add_parser("layouts", help="print the named layouts")
     s.set_defaults(func=_not_implemented)
@@ -53,7 +82,14 @@ def main(argv: list[str] | None = None) -> int:
     if not getattr(args, "func", None):
         parser.print_help()
         return 0
-    return int(args.func(args) or 0)
+    try:
+        return int(args.func(args) or 0)
+    except _user_errors() as e:
+        print(f"maskot: error: {e}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        print("\nmaskot: stopped", file=sys.stderr)
+        return 130
 
 
 if __name__ == "__main__":
