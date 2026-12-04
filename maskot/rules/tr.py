@@ -8,8 +8,8 @@ flapping on every letter.
 
 from __future__ import annotations
 
-VOWELS = "aeıioöuü"
-VOWEL_SHAPE = {**{c: "A" for c in "ae"}, **{c: "I" for c in "ıi"}, **{c: "O" for c in "oö"}, **{c: "U" for c in "uü"}}
+VOWELS = "aeıioöuüâîû"   # circumflex vowels (kâr, hâlâ) read as their plain vowel
+VOWEL_SHAPE = {**{c: "A" for c in "aeâ"}, **{c: "I" for c in "ıiî"}, **{c: "O" for c in "oö"}, **{c: "U" for c in "uüû"}}
 LIPS = "bpm"
 DENTAL = "fvszdtnlrşçcj"   # neighbour vowel at 0.5 height
 BACK = "kghy"              # neighbour vowel at 0.75 height

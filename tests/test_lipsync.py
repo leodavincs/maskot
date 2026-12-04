@@ -142,3 +142,10 @@ def test_envelope_has_no_drift():
     # 600 s at 30 fps must give exactly 18000 frames (533.33 samples per frame)
     env = envelope(np.ones(16000 * 600, np.float32) * 0.1, 16000, 30)
     assert len(env) == 18000
+
+
+def test_circumflex_vowels():
+    sched = letter_schedule([("kâr", 0.0, 1.0)], "tr")
+    assert shapes_of(sched) == [("A", 0.75), ("A", 1.0), ("A", 0.5)]
+    assert [s for _, _, s, _ in letter_schedule([("îû", 0.0, 1.0)], "tr")] == ["I", "U"]
+    assert [s for _, _, s, _ in letter_schedule([("KÂR", 0.0, 1.0)], "tr")] == ["A", "A", "A"]
