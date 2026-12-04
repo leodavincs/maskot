@@ -78,3 +78,58 @@ def load_words(path) -> list[tuple[str, float, float]]:
         raise WordsError(f"words file not found: {p}") from None
     except json.JSONDecodeError as e:
         raise WordsError(f"{p.name}: not valid JSON ({e})") from None
+
+
+INSTALL_HINT = ("word timings need a whisper package, none is installed.\n"
+                "  pip install faster-whisper      (any computer)\n"
+                "  pip install mlx-whisper         (Apple Silicon)\n"
+                "Without word timings the mouth simply follows loudness: `maskot say` and `maskot render` work as they are.")
+
+
+def available_backends() -> list[str]:
+    """Installed whisper packages, in order of preference."""
+    import importlib.util
+    out = []
+    for mod in ("faster_whisper", "mlx_whisper"):
+        try:
+            if importlib.util.find_spec(mod) is not None:
+                out.append(mod)
+        except (ImportError, ValueError):
+            pass
+    return out
+
+
+def _faster_whisper(audio: Path, lang: str | None, model: str) -> dict:
+    from faster_whisper import WhisperModel
+    m = WhisperModel(model, device="auto", compute_type="int8")
+    segments, info = m.transcribe(str(audio), language=lang, word_timestamps=True)
+    segs = []
+    for s in segments:
+        segs.append({"start": s.start, "end": s.end, "text": s.text,
+                     "words": [{"word": w.word, "start": w.start, "end": w.end} for w in (s.words or [])]})
+    return {"language": info.language, "segments": segs}
+
+
+def _mlx_whisper(audio: Path, lang: str | None, model: str) -> dict:
+    import mlx_whisper
+    repo = model if "/" in model else f"mlx-community/whisper-{model}-mlx"
+    r = mlx_whisper.transcribe(str(audio), path_or_hf_repo=repo, word_timestamps=True, language=lang)
+    segs = [{"start": s.get("start"), "end": s.get("end"), "text": s.get("text", ""),
+             "words": [{"word": w.get("word", ""), "start": w.get("start"), "end": w.get("end")} for w in s.get("words", [])]}
+            for s in r.get("segments", [])]
+    return {"language": r.get("language"), "segments": segs}
+
+
+def transcribe(audio, lang: str | None = None, model: str = "small") -> dict:
+    """Word timings for ``audio`` as whisper-style JSON. The first run downloads the model (the whisper
+    package does that, maskot itself makes no network calls). Raises WordsError when no backend is installed."""
+    audio = Path(audio)
+    if not audio.is_file():
+        raise WordsError(f"audio not found: {audio}")
+    for backend in available_backends():
+        try:
+            fn = _faster_whisper if backend == "faster_whisper" else _mlx_whisper
+            return fn(audio, lang, model)
+        except ImportError:
+            continue
+    raise WordsError(INSTALL_HINT)
