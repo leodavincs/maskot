@@ -193,3 +193,80 @@ def test_cli_background_override_makes_mov_transparent(tmp_path, mascot_dir):
     assert r.returncode == 0, r.stderr
     px = media.read_frame(out2, 0.1, (320, 180))[0, 0]
     assert px[2] > 200 and px[0] < 40
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("content", ['{"words": []}', '[{"word": "ana", "start": "0:01", "end": "0:02"}]',
+                                     '{"segments": [{"words": []}, {}]}'])
+def test_unusable_words_file_falls_back_to_loudness(tmp_path, mascot_dir, content):
+    words = tmp_path / "empty words.json"
+    words.write_text(content, encoding="utf-8")
+    plan = make_plan(tmp_path, mascot_dir, words=str(words))
+    r = Renderer(plan)
+    assert r.schedule is None
+    assert sum("empty words.json" in w for w in r.warnings) == 1
+    frames = [np.asarray(f) for f in r.frames(0.1, 0.4)]
+    assert len({f.tobytes() for f in frames}) > 2      # the mouth moves with loudness
+
+
+def test_dead_ffmpeg_oserror_reports_stderr(tmp_path, mascot_dir, monkeypatch, capsys):
+    """On Windows writing to a dead ffmpeg raises OSError(EINVAL) rather than BrokenPipeError."""
+    import errno
+    from maskot import cli
+    from maskot import render as render_mod
+
+    class FakeStdin:
+        def write(self, data):
+            raise OSError(errno.EINVAL, "Invalid argument")
+
+        def close(self):
+            raise OSError(errno.EINVAL, "Invalid argument")
+
+    class FakeProc:
+        def __init__(self, cmd, stdin=None, stderr=None):
+            stderr.write(b"Unknown encoder 'nope'")
+            self.stdin = FakeStdin()
+
+        def wait(self):
+            return 1
+
+        def kill(self):
+            pass
+
+    monkeypatch.setattr(render_mod.subprocess, "Popen", FakeProc)
+    monkeypatch.setattr(render_mod.media, "need_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(render_mod.media, "writer_command", lambda *a, **k: ["ffmpeg"])
+    plan = {"audio": None, "duration": 0.2, "mascot": str(mascot_dir), "size": [160, 90],
+            "shots": [{"t": 0, "mascots": [{"pose": "neutral", "layout": "left"}]}]}
+    (tmp_path / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    code = cli.main(["render", str(tmp_path / "plan.json"), "-o", str(tmp_path / "x.mp4"), "-q"])
+    assert code == 2
+    assert "Unknown encoder 'nope'" in capsys.readouterr().err
+
+
+def test_ffmpeg_failure_with_exit_zero_after_write_error_still_fails(tmp_path, mascot_dir, monkeypatch):
+    from maskot import render as render_mod
+
+    class FakeStdin:
+        def write(self, data):
+            raise BrokenPipeError()
+
+        def close(self):
+            pass
+
+    class FakeProc:
+        def __init__(self, cmd, stdin=None, stderr=None):
+            self.stdin = FakeStdin()
+
+        def wait(self):
+            return 0
+
+        def kill(self):
+            pass
+
+    monkeypatch.setattr(render_mod.subprocess, "Popen", FakeProc)
+    monkeypatch.setattr(render_mod.media, "need_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(render_mod.media, "writer_command", lambda *a, **k: ["ffmpeg"])
+    plan = make_plan(tmp_path, mascot_dir, audio=None, duration=0.2, size=[160, 90])
+    with pytest.raises(RenderError):
+        render(plan, tmp_path / "x.mp4", progress=False)

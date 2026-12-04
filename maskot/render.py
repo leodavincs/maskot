@@ -72,6 +72,10 @@ class Renderer:
             self.schedule = letter_schedule(words, plan.lang)
             if self.schedule is None:
                 self.warnings.append(f"no letter rules for language {plan.lang!r}: the mouth follows loudness only")
+            elif not self.schedule:
+                # an empty schedule would keep the mouth shut for the whole video
+                self.schedule = None
+                self.warnings.append(f"no usable word timings in {plan.words.name}: the mouth follows loudness only")
 
         if not plan.shots:
             self.warnings.append("the plan has no shots: only the background is rendered")
@@ -168,14 +172,16 @@ def render(plan: Plan, out, start: float | None = None, end: float | None = None
     total, began = f1 - f0, time.monotonic()
     with tempfile.TemporaryFile() as errf:
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=errf)
+        write_failed = False
         try:
             for i, frame in enumerate(r.frames(start, end), 1):
                 proc.stdin.write(frame.tobytes())
                 if progress and (i % 15 == 0 or i == total):
                     print(f"\rmaskot: frame {i}/{total}", end="", file=log, flush=True)
             proc.stdin.close()
-        except BrokenPipeError:
-            pass
+        except OSError:
+            # ffmpeg died: BrokenPipeError on POSIX, OSError(EINVAL) on Windows; its stderr says why
+            write_failed = True
         except BaseException:
             proc.kill()
             proc.wait()
@@ -183,10 +189,10 @@ def render(plan: Plan, out, start: float | None = None, end: float | None = None
         code = proc.wait()
         if progress:
             print(f"\rmaskot: {total} frames in {time.monotonic() - began:.1f} s -> {out.name}", file=log)
-        if code != 0:
+        if code != 0 or write_failed:
             errf.seek(0)
-            tail = errf.read().decode(errors="replace").strip()[-800:]
-            raise RenderError(f"ffmpeg failed ({code}): {tail}")
+            tail = errf.read().decode(errors="replace").strip()[-800:] or "no error output"
+            raise RenderError(f"ffmpeg failed (exit {code}): {tail}")
     return out
 
 
