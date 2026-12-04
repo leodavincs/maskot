@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "mouth_mode": "draw",
+  "style": {},
+  "poses": {
+    "anlatamam-sol": {
+      "file": "poses/anlatamam-sol.png",
+      "head": [
+        131,
+        14,
+        410,
+        520
+      ],
+      "mouth": [
+        287.5,
+        384.5
+      ],
+      "mouth_half_width": 47.5,
+      "mouth_box": [
+        240,
+        373,
+        95,
+        23
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        253,
+        221,
+        166
+      ]
+    },
+    "anlatamam": {
+      "file": "poses/anlatamam.png",
+      "head": [
+        77,
+        14,
+        410,
+        520
+      ],
+      "mouth": [
+        330.5,
+        384.5
+      ],
+      "mouth_half_width": 47.5,
+      "mouth_box": [
+        283,
+        373,
+        95,
+        23
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        253,
+        221,
+        166
+      ]
+    },
+    "asla": {
+      "file": "poses/asla.png",
+      "head": [
+        116,
+        13,
+        394,
+        497
+      ],
+      "mouth": [
+        359.5,
+        365.0
+      ],
+      "mouth_half_width": 54.5,
+      "mouth_box": [
+        305,
+        353,
+        109,
+        24
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        253,
+        220,
+        164
+      ]
+    },
+    "begendi": {
+      "file": "poses/begendi.png",
+      "head": [
+        74,
+        13,
+        398,
+        494
+      ],
+      "mouth": [
+        316.0,
+        354.5
+      ],
+      "mouth_half_width": 59.0,
+      "mouth_box": [
+        257,
+        340,
+        118,
+        29
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        253,
+        220,
+        164
+      ]
+    },
+    "bilmiyorum-sol": {
+      "file": "poses/bilmiyorum-sol.png",
+      "head": [
+        40,
+        13,
+        380,
+        485
+      ],
+      "mouth": [
+        182.0,
+        366.5
+      ],
+      "mouth_half_width": 38.0,
+      "mouth_box": [
+        144,
+        357,
+        76,
+        19
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        253,
+        221,
+        165
+      ]
+    },
+    "bilmiyorum": {
+      "file": "poses/bilmiyorum.png",
+      "head": [
+        164,
+        13,
+        380,
+        485
+      ],
+      "mouth": [
+        402.0,
+        366.5
+      ],
+      "mouth_half_width": 38.0,
+      "mouth_box": [
+        364,
+        357,
+        76,
+        19
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        253,
+        221,
+        165
+      ]
+    },
+    "dur-eli": {
+      "file": "poses/dur-eli.png",
+      "head": [
+        42,
+        13,
+        383,
+        481
+      ],
+      "mouth": [
+        276.0,
+        350.0
+      ],
+      "mouth_half_width": 42.0,
+      "mouth_box": [
+        234,
+        333,
+        84,
+        34
+      ],
+      "always_draw": true,
+      "auto": true,
+      "skin": [
+        254,
+        221,
+        164
+      ]
+    },
+    "dusunuyor": {
+      "file": "poses/dusunuyor.png",
+      "head": [
+        12,
+        13,
+        381,
+        485
+      ],
+      "mouth": [
+        290.0,
+        322.5
+      ],
+      "mouth_half_width": 27.0,
+      "mouth_box": [
+        263,
+        312,
+        54,
+        21
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        254,
+        221,
+        167
+      ]
+    },
+    "gidin-acin": {
+      "file": "poses/gidin-acin.png",
+      "head": [
+        78,
+        13,
+        383,
+        477
+      ],
+      "mouth": [
+        317.5,
+        351.0
+      ],
+      "mouth_half_width": 52.5,
+      "mouth_box": [
+        265,
+        340,
+        105,
+        22
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        253,
+        221,
+        167
+      ]
+    },
+    "gonderiyor": {
+      "file": "poses/gonderiyor.png",
+      "head": [
+        13,
+        12,
+        407,
+        490
+      ],
+      "mouth": [
+        296.5,
+        387.0
+      ],
+      "mouth_half_width": 20.5,
+      "mouth_box": [
+        276,
+        367,
+        41,
+        40
+      ],
+      "always_draw": true,
+      "auto": true,
+      "skin": [
+        253,
+        220,
+        163
+      ]
+    },
+    "kafa-buji-sol": {
+      "file": "poses/kafa-buji-sol.png",
+      "head": [
+        195,
+        13,
+        382,
+        480
+      ],
+      "mouth": [
+        338.5,
+        367.5
+      ],
+      "mouth_half_width": 32.5,
+      "mouth_box": [
+        306,
+        360,
+        65,
+        15
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        253,
+        221,
+        166
+      ]
+    },
+    "kafa-kasiyor": {
+      "file": "poses/kafa-kasiyor.png",
+      "head": [
+        147,
+        13,
+        383,
+        487
+      ],
+      "mouth": [
+        392.5,
+        367.5
+      ],
+      "mouth_half_width": 38.5,
+      "mouth_box": [
+        354,
+        358,
+        77,
+        19
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        252,
+        220,
+        170
+      ]
+    },
+    "sabit-degil": {
+      "file": "poses/sabit-degil.png",
+      "head": [
+        109,
+        13,
+        382,
+        483
+      ],
+      "mouth": [
+        348.5,
+        336.0
+      ],
+      "mouth_half_width": 52.5,
+      "mouth_box": [
+        296,
+        325,
+        105,
+        22
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        252,
+        220,
+        171
+      ]
+    },
+    "sen-hallet-sol": {
+      "file": "poses/sen-hallet-sol.png",
+      "head": [
+        129,
+        13,
+        375,
+        459
+      ],
+      "mouth": [
+        268.0,
+        335.0
+      ],
+      "mouth_half_width": 52.0,
+      "mouth_box": [
+        216,
+        324,
+        104,
+        22
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        253,
+        220,
+        169
+      ]
+    },
+    "sen-hallet": {
+      "file": "poses/sen-hallet.png",
+      "head": [
+        22,
+        13,
+        375,
+        459
+      ],
+      "mouth": [
+        258.0,
+        335.0
+      ],
+      "mouth_half_width": 52.0,
+      "mouth_box": [
+        206,
+        324,
+        104,
+        22
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        253,
+        220,
+        169
+      ]
+    },
+    "yapacak-yok-sol": {
+      "file": "poses/yapacak-yok-sol.png",
+      "head": [
+        238,
+        13,
+        392,
+        492
+      ],
+      "mouth": [
+        390.0,
+        357.5
+      ],
+      "mouth_half_width": 46.0,
+      "mouth_box": [
+        344,
+        348,
+        92,
+        19
+      ],
+      "always_draw": false,
+      "auto": true,
+      "skin": [
+        254,
+        221,
+        166
+      ]
+    }
+  }
+}

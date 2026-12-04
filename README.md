@@ -13,6 +13,8 @@ mark the head and mouth once, write (or let a coding agent write) a small plan f
 - **Output for any editor.** `.mov` (ProRes 4444) and `.webm` (VP9) keep transparency; `.mp4` goes over a colour
   or an image background. Audio in or out.
 
+![Leo, the example mascot, talking and changing pose](docs/leo.gif)
+
 ![example](docs/example-sheet.png)
 
 ## 60-second start
@@ -24,6 +26,17 @@ pip install .
 maskot doctor                                    # checks ffmpeg and the encoders
 maskot render examples/blob/plan.json -o blob.mp4
 ```
+
+Then try the real one, a hand-drawn character with a real voice (28 seconds, Turkish):
+
+```sh
+maskot render examples/leo/plan.json -o leo.mp4
+```
+
+`examples/leo/` is Leo, the mascot of the author's channel: 16 poses, a voice clip, its word timings and a
+plan. Its marks in `mascot.json` came from `maskot mark --auto` with no hand correction. Leo's drawings and
+the voice clip are **not** under the MIT licence: they are here so you can see the tool work, not to reuse
+(see `examples/leo/README.md`).
 
 `examples/blob/` is a tiny mascot drawn entirely by code (`examples/make_blob.py`), with 6 seconds of
 synthetic "speech" and a plan that uses the left, close-up, corner and trio layouts.

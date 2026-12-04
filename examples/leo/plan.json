@@ -1,0 +1,174 @@
+{
+ "audio": "audio.m4a",
+ "words": "words.json",
+ "lang": "tr",
+ "fps": 30,
+ "size": [
+  1920,
+  1080
+ ],
+ "background": "#e8d9b8",
+ "mascot": ".",
+ "shots": [
+  {
+   "t": 0,
+   "mascots": [
+    {
+     "pose": "sen-hallet",
+     "layout": "left"
+    }
+   ]
+  },
+  {
+   "t": 2.22,
+   "mascots": [
+    {
+     "pose": "asla",
+     "layout": "left"
+    }
+   ]
+  },
+  {
+   "t": 4.82,
+   "mascots": [
+    {
+     "pose": "gidin-acin",
+     "layout": "close-left"
+    }
+   ]
+  },
+  {
+   "t": 6.27,
+   "mascots": [
+    {
+     "pose": "sabit-degil",
+     "layout": [
+      960,
+      520,
+      0.9,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "t": 8.39,
+   "mascots": [
+    {
+     "pose": "anlatamam-sol",
+     "layout": "corner-right"
+    }
+   ]
+  },
+  {
+   "t": 10.59,
+   "mascots": [
+    {
+     "pose": "begendi",
+     "layout": "corner-left"
+    }
+   ]
+  },
+  {
+   "t": 11.71,
+   "mascots": [
+    {
+     "pose": "dusunuyor",
+     "layout": "left"
+    }
+   ]
+  },
+  {
+   "t": 14.0,
+   "mascots": [
+    {
+     "pose": "dusunuyor",
+     "layout": "trio-1"
+    },
+    {
+     "pose": "kafa-kasiyor",
+     "layout": "trio-2",
+     "delay": 0.18
+    },
+    {
+     "pose": "bilmiyorum-sol",
+     "layout": "trio-3",
+     "delay": 0.42
+    }
+   ]
+  },
+  {
+   "t": 15.22,
+   "mascots": [
+    {
+     "pose": "dur-eli",
+     "layout": "center"
+    }
+   ]
+  },
+  {
+   "t": 16.7,
+   "mascots": [
+    {
+     "pose": "anlatamam",
+     "layout": "close-center"
+    }
+   ]
+  },
+  {
+   "t": 18.0,
+   "mascots": [
+    {
+     "pose": "yapacak-yok-sol",
+     "layout": "right"
+    }
+   ]
+  },
+  {
+   "t": 20.85,
+   "mascots": [
+    {
+     "pose": "begendi",
+     "layout": "left"
+    }
+   ]
+  },
+  {
+   "t": 22.09,
+   "mascots": [
+    {
+     "pose": "kafa-buji-sol",
+     "layout": "corner-right"
+    }
+   ]
+  },
+  {
+   "t": 23.83,
+   "mascots": [
+    {
+     "pose": "kafa-buji-sol",
+     "layout": "corner-right"
+    }
+   ]
+  },
+  {
+   "t": 25.08,
+   "mascots": [
+    {
+     "pose": "bilmiyorum",
+     "layout": "close-center"
+    }
+   ]
+  },
+  {
+   "t": 26.25,
+   "mascots": [
+    {
+     "pose": "gonderiyor",
+     "layout": "left"
+    }
+   ]
+  }
+ ],
+ "duration": 27.85
+}

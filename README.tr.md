@@ -15,6 +15,8 @@ ajanına yazdırırsınız) ve saniyeler içinde video alırsınız.
 - **Her kurgu programına uyan çıktı.** `.mov` (ProRes 4444) ve `.webm` (VP9) saydamlığı korur; `.mp4` bir renk
   ya da resim zeminin üstüne çıkar. Ses isteğe bağlı.
 
+![Örnek maskot Leo konuşuyor ve poz değiştiriyor](docs/leo.gif)
+
 ## Bir dakikada ilk sonuç
 
 Python 3.10 ya da üstü ve PATH üzerinde [ffmpeg](https://ffmpeg.org/) gerekir.
@@ -24,6 +26,17 @@ pip install .
 maskot doctor                                    # ffmpeg ve kodlayıcıları denetler
 maskot render examples/blob/plan.json -o blob.mp4
 ```
+
+Sonra gerçeğini deneyin: elle çizilmiş bir karakter ve gerçek bir ses (28 saniye, Türkçe):
+
+```sh
+maskot render examples/leo/plan.json -o leo.mp4
+```
+
+`examples/leo/` yazarın kanalının maskotu Leo'dur: 16 poz, bir ses parçası, kelime saatleri ve bir plan.
+`mascot.json` içindeki işaretler `maskot mark --auto` ile çıktı, elle düzeltilmedi. Leo'nun çizimleri ve ses
+parçası MIT lisansı altında **değildir**: aracın çalıştığını görmeniz için buradadır, yeniden kullanım için
+değil (bkz. `examples/leo/README.md`).
 
 `examples/blob/` tamamen kodla çizilmiş küçük bir maskottur (`examples/make_blob.py`). Yanında 6 saniyelik
 yapay bir "konuşma" sesi ve sol, yakın çekim, köşe ve üçlü yerleşimleri kullanan bir plan vardır.
