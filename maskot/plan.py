@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import bisect
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -103,6 +104,8 @@ def _num(v, where: str, what: str, positive=False, minimum=None) -> float:
         x = float(v)
     except (TypeError, ValueError):
         raise PlanError(f"{where}: {what} must be a number, got {v!r}") from None
+    if not math.isfinite(x):
+        raise PlanError(f"{where}: {what} must be a finite number, got {v!r}")
     if positive and not x > 0:
         raise PlanError(f"{where}: {what} must be > 0, got {v!r}")
     if minimum is not None and x < minimum:

@@ -143,3 +143,24 @@ def test_check_against_mascot_reports_unknown_pose(tmp_path, mascot_dir):
     with pytest.raises(PlanError) as e:
         p.check()
     assert "shots[0].mascots[0]" in str(e.value) and "dance" in str(e.value) and "neutral" in str(e.value)
+
+
+@pytest.mark.parametrize("bad,needle", [
+    ({"fps": float("nan")}, "fps"),
+    ({"size": [float("inf"), 1080]}, "size"),
+    ({"duration": float("inf")}, "duration"),
+    ({"shots": [{"t": float("nan"), "mascots": []}]}, "t"),
+    ({"shots": [{"t": 0, "mascots": [{"pose": "a", "layout": "left", "delay": float("inf")}]}]}, "delay"),
+    ({"shots": [{"t": 0, "mascots": [{"pose": "a", "layout": [float("nan"), 1, 1, 0]}]}]}, "layout"),
+])
+def test_plan_rejects_nan_and_infinity(tmp_path, bad, needle):
+    with pytest.raises(PlanError) as e:
+        parse_plan(plan_dict(**bad), tmp_path)
+    assert needle in str(e.value) and "finite" in str(e.value)
+
+
+def test_plan_file_with_nan_literal(tmp_path):
+    (tmp_path / "plan.json").write_text('{"duration": NaN, "shots": []}', encoding="utf-8")
+    with pytest.raises(PlanError) as e:
+        load_plan(tmp_path / "plan.json")
+    assert "duration" in str(e.value)
