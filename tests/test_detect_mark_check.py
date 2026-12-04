@@ -173,3 +173,69 @@ def test_check_contact_sheet(mascot_dir, tmp_path):
     assert r.returncode == 0, r.stderr
     assert Image.open(out).size == sheet.size
 
+
+
+def raw_post(srv, path, body: bytes, headers: dict):
+    import http.client
+    host, port = srv.server_address[:2]
+    c = http.client.HTTPConnection(host, port, timeout=5)
+    try:
+        c.request("POST", path, body=body, headers=headers)
+        r = c.getresponse()
+        return r.status, r.read()
+    finally:
+        c.close()
+
+
+GOOD = json.dumps({"always_draw": True}).encode()
+
+
+def test_post_from_foreign_origin_is_refused(server, mascot_dir):
+    before = (mascot_dir / "mascot.json").read_text(encoding="utf-8")
+    status, _ = raw_post(server, "/api/pose?name=neutral", GOOD,
+                         {"Content-Type": "application/json", "Origin": "http://evil.example"})
+    assert status == 403
+    port = server.server_address[1]
+    status, _ = raw_post(server, "/api/pose?name=neutral", GOOD,
+                         {"Content-Type": "application/json", "Origin": f"http://127.0.0.1:{port + 1}"})
+    assert status == 403
+    assert (mascot_dir / "mascot.json").read_text(encoding="utf-8") == before
+
+
+def test_post_with_text_plain_is_refused(server, mascot_dir):
+    before = (mascot_dir / "mascot.json").read_text(encoding="utf-8")
+    status, _ = raw_post(server, "/api/pose?name=neutral", GOOD, {"Content-Type": "text/plain"})
+    assert status == 415
+    status, _ = raw_post(server, "/api/pose?name=neutral", GOOD, {})
+    assert status == 415
+    assert (mascot_dir / "mascot.json").read_text(encoding="utf-8") == before
+
+
+def test_foreign_host_is_refused(server):
+    status, _ = raw_post(server, "/api/pose?name=neutral", GOOD,
+                         {"Content-Type": "application/json", "Host": "evil.example"})
+    assert status == 400
+    import http.client
+    host, port = server.server_address[:2]
+    c = http.client.HTTPConnection(host, port, timeout=5)
+    try:
+        c.request("GET", "/api/poses", headers={"Host": "evil.example:80"})
+        assert c.getresponse().status == 400
+    finally:
+        c.close()
+
+
+def test_good_post_with_same_origin(server, mascot_dir):
+    port = server.server_address[1]
+    for origin in (f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
+        status, body = raw_post(server, "/api/pose?name=neutral", GOOD,
+                                {"Content-Type": "application/json; charset=utf-8", "Origin": origin})
+        assert status == 200, body
+    assert json.loads((mascot_dir / "mascot.json").read_text(encoding="utf-8"))["poses"]["neutral"]["always_draw"] is True
+
+
+@pytest.mark.parametrize("body", [b'{"head": [1' + b"0" * 400 + b', 1, 5, 5]}', b"[" * 20000 + b"]" * 20000],
+                         ids=["huge-int", "deep-nesting"])
+def test_hostile_bodies_answer_400(server, body):
+    status, _ = raw_post(server, "/api/pose?name=neutral", body, {"Content-Type": "application/json"})
+    assert status == 400

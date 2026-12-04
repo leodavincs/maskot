@@ -106,7 +106,7 @@ class MarkApp:
                 raise ValueError(f"{what} must be a list of {n} numbers")
             out = []
             for x in v:
-                if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
+                if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(float(x)):
                     raise ValueError(f"{what} must be a list of {n} numbers")
                 out.append(round(float(x), 1))
             return out
@@ -177,6 +177,18 @@ class Handler(BaseHTTPRequestHandler):
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
         return host in ("127.0.0.1", "localhost")
 
+    def _origin_ok(self) -> bool:
+        # a page from another site may POST here (simple requests skip CORS): only our own page may write
+        origin = self.headers.get("Origin")
+        if origin is None:
+            return True
+        port = self.server.server_address[1]
+        return origin in (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
+
+    def _json_body(self) -> bool:
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        return ctype == "application/json"
+
     def _name(self, query: dict) -> str | None:
         name = query.get("name", [""])[0]
         return name if name in self.app.mascot.data["poses"] else None
@@ -208,6 +220,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._host_ok():
             return self._error(400, "bad host")
+        if not self._origin_ok():
+            return self._error(403, "foreign origin")
+        if not self._json_body():
+            return self._error(415, "Content-Type must be application/json")
         u = urllib.parse.urlsplit(self.path)
         if u.path != "/api/pose":
             return self._error(404, "not found")
@@ -225,8 +241,10 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError("expected a JSON object")
             return self._json(200, self.app.update(name, body))
-        except (ValueError, json.JSONDecodeError) as e:
+        except ValueError as e:
             return self._error(400, str(e))
+        except (OverflowError, RecursionError):
+            return self._error(400, "bad request: number too large or nesting too deep")
 
 
 def make_server(mascot_dir, port: int = 0, auto: bool = False) -> ThreadingHTTPServer:
