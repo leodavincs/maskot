@@ -119,9 +119,11 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 
 def cmd_render(args: argparse.Namespace) -> int:
-    from .plan import load_plan
+    from .plan import load_plan, parse_background
     from .render import render
     plan = load_plan(args.plan)
+    if args.background:
+        plan.background = parse_background(args.background, Path.cwd())
     out = Path(args.output) if args.output else Path(args.plan).with_suffix(".mp4")
     render(plan, out, start=args.start, end=args.end, audio=not args.no_audio, progress=not args.quiet)
     print(out)
@@ -172,6 +174,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--from", dest="start", type=float, help="start time in seconds")
     s.add_argument("--to", dest="end", type=float, help="end time in seconds")
     s.add_argument("--no-audio", action="store_true", help="leave the audio out of the video")
+    s.add_argument("--background", help="override the plan: #rrggbb, an image path, or transparent (mov/webm)")
     s.add_argument("-q", "--quiet", action="store_true", help="no progress line")
     s.set_defaults(func=cmd_render)
 

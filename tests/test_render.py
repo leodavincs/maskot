@@ -174,3 +174,22 @@ def test_words_file_drives_shapes(tmp_path, mascot_dir):
     r = Renderer(plan)
     assert r.schedule and r.schedule[0][2] == "M"
     assert len(list(r.frames())) == 30
+
+
+@needs_ffmpeg
+def test_cli_background_override_makes_mov_transparent(tmp_path, mascot_dir):
+    import sys
+    plan = {"audio": None, "duration": 0.3, "mascot": str(mascot_dir), "size": [320, 180], "background": "#ff0000",
+            "shots": [{"t": 0, "mascots": [{"pose": "neutral", "layout": "center"}]}]}
+    (tmp_path / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    out = tmp_path / "t.mov"
+    r = subprocess.run([sys.executable, "-m", "maskot", "render", str(tmp_path / "plan.json"), "-o", str(out),
+                        "--background", "transparent", "-q"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert media.read_frame(out, 0.1, (320, 180))[0, 0, 3] == 0
+    out2 = tmp_path / "blue.mp4"
+    r = subprocess.run([sys.executable, "-m", "maskot", "render", str(tmp_path / "plan.json"), "-o", str(out2),
+                        "--background", "#0000ff", "-q"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    px = media.read_frame(out2, 0.1, (320, 180))[0, 0]
+    assert px[2] > 200 and px[0] < 40

@@ -101,7 +101,7 @@ the cut, default 0), `mute` (default false), `mascot` (another mascot folder, de
 
 ```sh
 maskot render plan.json -o preview.mp4 --to 15     # a quick look at the start
-maskot render plan.json -o final.mov               # transparent, for the editor
+maskot render plan.json -o final.mov --background transparent   # alpha, for the editor
 ```
 
 The render stops with a clear message for an unknown pose or layout (it names the shot, e.g.

@@ -64,3 +64,16 @@ def test_example_frames_change(tmp_path):
     assert r.duration == pytest.approx(6.0, abs=0.01)
     frames = [np.asarray(f) for i, f in enumerate(r.frames(0, 2.0)) if i % 5 == 0]
     assert len({f.tobytes() for f in frames}) > len(frames) // 2
+
+
+@needs_ffmpeg
+def test_example_renders_in_images_mouth_mode(tmp_path):
+    import shutil
+    d = tmp_path / "blob copy"
+    shutil.copytree(EXAMPLE, d)
+    data = json.loads((d / "mascot.json").read_text(encoding="utf-8"))
+    data["mouth_mode"] = "images"
+    (d / "mascot.json").write_text(json.dumps(data), encoding="utf-8")
+    r = Renderer(load_plan(d / "plan.json"))
+    frames = [np.asarray(f) for f in r.frames(0.3, 0.8)]
+    assert len({f.tobytes() for f in frames}) > 5

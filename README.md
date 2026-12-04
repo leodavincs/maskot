@@ -51,7 +51,7 @@ or `mlx-whisper` on Apple Silicon), then `maskot say my-mascot voice.wav --words
 [`skills/maskot/SKILL.md`](skills/maskot/SKILL.md): it holds the staging rules. Then:
 
 ```sh
-maskot render plan.json -o out.mov       # transparent, for your editor
+maskot render plan.json -o out.mov --background transparent   # alpha, for your editor
 maskot render plan.json -o out.mp4       # over the plan's background
 maskot render plan.json -o part.mp4 --from 12 --to 20 --no-audio
 ```
@@ -88,7 +88,7 @@ maskot render plan.json -o part.mp4 --from 12 --to 20 --no-audio
 - `delay` makes a copy appear later than the cut, `mute` keeps a copy's mouth still, `mascot` on an entry
   puts a second character in the same plan.
 - `background`: `"#rrggbb"`, `[r, g, b]`, an image path, or `"transparent"` (mov/webm). Without it, mov and
-  webm are transparent and mp4 uses a warm paper colour.
+  webm are transparent and mp4 uses a warm paper colour. `--background` on the command line overrides it.
 
 ## Mouth look
 

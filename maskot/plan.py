@@ -117,7 +117,8 @@ def _path(v, base: Path) -> Path | None:
     return p if p.is_absolute() else base / p
 
 
-def _background(v, base: Path):
+def parse_background(v, base: Path):
+    """A colour, [r, g, b], "transparent" or an image path (relative to ``base``)."""
     if v is None:
         return None
     if isinstance(v, str):
@@ -191,7 +192,7 @@ def parse_plan(data: dict, base: Path) -> Plan:
     shots.sort(key=lambda s: s.t)  # stable: equal times keep file order
 
     return Plan(base=base, audio=audio, words=_path(data.get("words"), base), lang=data.get("lang", "tr"),
-                fps=fps, size=(w, h), background=_background(data.get("background"), base), duration=duration,
+                fps=fps, size=(w, h), background=parse_background(data.get("background"), base), duration=duration,
                 mascot=default_mascot, shots=shots, head_width=head_width)
 
 

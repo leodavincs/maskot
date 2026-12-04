@@ -54,7 +54,7 @@ Daha iyi dudak senkronu için kelime saatlerini ekleyin: `maskot words ses.wav -
 oradadır. Sonra:
 
 ```sh
-maskot render plan.json -o out.mov       # saydam, kurgu programınız için
+maskot render plan.json -o out.mov --background transparent   # saydam, kurgu programınız için
 maskot render plan.json -o out.mp4       # planın zemini üstünde
 maskot render plan.json -o part.mp4 --from 12 --to 20 --no-audio
 ```
