@@ -175,13 +175,19 @@ def render(plan: Plan, out, start: float | None = None, end: float | None = None
         write_failed = False
         try:
             for i, frame in enumerate(r.frames(start, end), 1):
-                proc.stdin.write(frame.tobytes())
+                data = frame.tobytes()           # building a frame may fail on its own (unreadable pose): not an ffmpeg error
+                try:
+                    proc.stdin.write(data)
+                except OSError:
+                    # ffmpeg died: BrokenPipeError on POSIX, OSError(EINVAL) on Windows; its stderr says why
+                    write_failed = True
+                    break
                 if progress and (i % 15 == 0 or i == total):
                     print(f"\rmaskot: frame {i}/{total}", end="", file=log, flush=True)
-            proc.stdin.close()
-        except OSError:
-            # ffmpeg died: BrokenPipeError on POSIX, OSError(EINVAL) on Windows; its stderr says why
-            write_failed = True
+            try:
+                proc.stdin.close()
+            except OSError:
+                write_failed = True
         except BaseException:
             proc.kill()
             proc.wait()

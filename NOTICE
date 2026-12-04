@@ -1,0 +1,9 @@
+maskot
+Copyright (c) 2026 leodavincs
+
+The code and documentation in this repository are released under the MIT licence (see LICENSE).
+
+Not covered by that licence: the character art in examples/leo/poses/, the voice clip examples/leo/audio.m4a
+and the image docs/leo.gif. They are (c) leodavincs, all rights reserved, and are included only so the example
+can be run. Do not reuse the character or the voice in your own videos or products, and do not train models on
+them. See examples/leo/README.md.

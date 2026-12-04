@@ -1,6 +1,6 @@
 # Leo (example mascot)
 
-Leo is the mascot of the leodavincs channel. This folder shows `maskot` on a hand-drawn character with a real voice:
+Leo is the mascot of the leodavincs channel. This folder shows `maskot` on an illustrated character with a real voice:
 
 - `poses/` 16 pose drawings (the ones ending in `-sol` face left)
 - `audio.m4a` a 28-second voice clip in Turkish, `words.json` its word timings

@@ -124,8 +124,11 @@ class Pose:
     @property
     def image(self) -> Image.Image:
         if self._image is None:
-            with Image.open(self.path) as im:
-                self._image = im.convert("RGBA")
+            try:
+                with Image.open(self.path) as im:
+                    self._image = im.convert("RGBA")
+            except (OSError, ValueError) as e:
+                raise MascotError(f"pose '{self.name}': cannot read {Path(self.path).name} ({e})") from None
         return self._image
 
     @property

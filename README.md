@@ -27,7 +27,7 @@ maskot doctor                                    # checks ffmpeg and the encoder
 maskot render examples/blob/plan.json -o blob.mp4
 ```
 
-Then try the real one, a hand-drawn character with a real voice (28 seconds, Turkish):
+Then try the real one, an illustrated character with a real voice (28 seconds, Turkish):
 
 ```sh
 maskot render examples/leo/plan.json -o leo.mp4
@@ -144,4 +144,7 @@ python -m pytest            # tests that need ffmpeg are skipped without it
 python examples/make_blob.py
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). MIT licence.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+
+The code is under the MIT licence. The Leo drawings and voice clip in `examples/leo/` and `docs/leo.gif` are
+not: see [NOTICE](NOTICE).

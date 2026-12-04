@@ -27,13 +27,13 @@ maskot doctor                                    # ffmpeg ve kodlayıcıları de
 maskot render examples/blob/plan.json -o blob.mp4
 ```
 
-Sonra gerçeğini deneyin: elle çizilmiş bir karakter ve gerçek bir ses (28 saniye, Türkçe):
+Sonra gerçeğini deneyin: çizilmiş gerçek bir karakter ve gerçek bir ses (28 saniye, Türkçe):
 
 ```sh
 maskot render examples/leo/plan.json -o leo.mp4
 ```
 
-`examples/leo/` yazarın kanalının maskotu Leo'dur: 16 poz, bir ses parçası, kelime saatleri ve bir plan.
+`examples/leo/` yazarın kanalının maskotu Leo'dur: 16 poz, bir ses parçası, kelime zamanlamaları ve bir plan.
 `mascot.json` içindeki işaretler `maskot mark --auto` ile çıktı, elle düzeltilmedi. Leo'nun çizimleri ve ses
 parçası MIT lisansı altında **değildir**: aracın çalıştığını görmeniz için buradadır, yeniden kullanım için
 değil (bkz. `examples/leo/README.md`).
@@ -58,7 +58,7 @@ onaylarsınız; `--no-open` tarayıcı açmadan adresi yazar. Ardından `maskot 
 görürsünüz.
 
 **2. İlk sonuç.** `maskot say benim-maskotum ses.wav` tek bir pozu sesinizle konuşturur.
-Daha iyi dudak senkronu için kelime saatlerini ekleyin: `maskot words ses.wav -o words.json` (bunun için
+Daha iyi dudak senkronu için kelime zamanlamalarını ekleyin: `maskot words ses.wav -o words.json` (bunun için
 `pip install faster-whisper`, Apple Silicon'da `mlx-whisper` gerekir), sonra
 `maskot say benim-maskotum ses.wav --words words.json`.
 
@@ -126,4 +126,7 @@ python -m pytest            # ffmpeg yoksa ona ihtiyaç duyan testler atlanır
 python examples/make_blob.py
 ```
 
-Ayrıntılar için [CONTRIBUTING.md](CONTRIBUTING.md) ve [AGENTS.md](AGENTS.md). MIT lisansı.
+Ayrıntılar için [CONTRIBUTING.md](CONTRIBUTING.md) ve [AGENTS.md](AGENTS.md).
+
+Kod MIT lisansı altındadır. `examples/leo/` içindeki Leo çizimleri ve ses parçası ile `docs/leo.gif` bu
+lisansın dışındadır: bkz. [NOTICE](NOTICE).
