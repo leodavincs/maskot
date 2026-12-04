@@ -1,0 +1,56 @@
+{
+ "segments": [
+  {
+   "start": 0.3,
+   "end": 5.7,
+   "text": "bamo liki popa duru mimo sela boba nunu ka",
+   "words": [
+    {
+     "word": "bamo",
+     "start": 0.3,
+     "end": 0.8
+    },
+    {
+     "word": "liki",
+     "start": 0.9,
+     "end": 1.35
+    },
+    {
+     "word": "popa",
+     "start": 1.55,
+     "end": 2.05
+    },
+    {
+     "word": "duru",
+     "start": 2.15,
+     "end": 2.6
+    },
+    {
+     "word": "mimo",
+     "start": 2.95,
+     "end": 3.4
+    },
+    {
+     "word": "sela",
+     "start": 3.5,
+     "end": 3.9
+    },
+    {
+     "word": "boba",
+     "start": 4.0,
+     "end": 4.5
+    },
+    {
+     "word": "nunu",
+     "start": 4.95,
+     "end": 5.4
+    },
+    {
+     "word": "ka",
+     "start": 5.45,
+     "end": 5.7
+    }
+   ]
+  }
+ ]
+}

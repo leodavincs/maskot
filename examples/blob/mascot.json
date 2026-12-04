@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "mouth_mode": "draw",
+  "style": {
+    "line_color": [
+      36,
+      28,
+      44
+    ],
+    "line_width": 0.12,
+    "inside_color": [
+      70,
+      22,
+      30
+    ],
+    "tongue_color": [
+      226,
+      104,
+      110
+    ],
+    "teeth_color": [
+      255,
+      255,
+      255
+    ],
+    "size": 1.0
+  },
+  "poses": {
+    "neutral": {
+      "file": "poses/neutral.png",
+      "head": [
+        90,
+        130,
+        420,
+        400
+      ],
+      "mouth": [
+        300,
+        380
+      ],
+      "mouth_half_width": 50,
+      "mouth_box": [
+        246,
+        369,
+        108,
+        22
+      ],
+      "always_draw": false,
+      "skin": [
+        252,
+        186,
+        108
+      ]
+    },
+    "point": {
+      "file": "poses/point.png",
+      "head": [
+        90,
+        130,
+        420,
+        400
+      ],
+      "mouth": [
+        300,
+        380
+      ],
+      "mouth_half_width": 50,
+      "mouth_box": [
+        246,
+        369,
+        108,
+        22
+      ],
+      "always_draw": false,
+      "skin": [
+        252,
+        186,
+        108
+      ]
+    },
+    "think": {
+      "file": "poses/think.png",
+      "head": [
+        90,
+        130,
+        420,
+        400
+      ],
+      "mouth": [
+        310,
+        380
+      ],
+      "mouth_half_width": 34,
+      "mouth_box": [
+        272,
+        372,
+        76,
+        16
+      ],
+      "always_draw": false,
+      "skin": [
+        252,
+        186,
+        108
+      ]
+    },
+    "shrug": {
+      "file": "poses/shrug.png",
+      "head": [
+        90,
+        130,
+        420,
+        400
+      ],
+      "mouth": [
+        300,
+        380
+      ],
+      "mouth_half_width": 50,
+      "mouth_box": [
+        246,
+        369,
+        108,
+        22
+      ],
+      "always_draw": false,
+      "skin": [
+        252,
+        186,
+        108
+      ]
+    },
+    "cheer": {
+      "file": "poses/cheer.png",
+      "head": [
+        90,
+        130,
+        420,
+        400
+      ],
+      "mouth": [
+        300,
+        380
+      ],
+      "mouth_half_width": 50,
+      "mouth_box": [
+        246,
+        362,
+        108,
+        54
+      ],
+      "always_draw": true,
+      "skin": [
+        252,
+        186,
+        108
+      ]
+    }
+  }
+}

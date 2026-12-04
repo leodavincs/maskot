@@ -7,6 +7,7 @@ as None so the mark page simply asks the person.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -116,6 +117,20 @@ def body_colour(rgb: np.ndarray, opaque: np.ndarray):
     return cands[0]
 
 
+def _eye_pair(cands: list[Component], head_h: int) -> list[Component]:
+    """The two candidates most alike in height on the face and in size (a big open mouth is not an eye)."""
+    best, best_cost = [], float("inf")
+    for i in range(len(cands)):
+        for j in range(i + 1, len(cands)):
+            a, b = cands[i], cands[j]
+            if abs(a.cx - b.cx) < max(a.w, b.w):      # side by side, not stacked
+                continue
+            cost = abs(a.cy - b.cy) / head_h + abs(math.log(a.area / b.area)) + 0.5 * abs(math.log(a.h / b.h))
+            if cost < best_cost:
+                best, best_cost = [a, b], cost
+    return best
+
+
 def detect(image: Image.Image) -> dict:
     """Returns {"head", "mouth", "mouth_half_width", "mouth_box", "always_draw", "eyes"}; unknown parts are None."""
     out = {"head": None, "mouth": None, "mouth_half_width": None, "mouth_box": None, "always_draw": False, "eyes": []}
@@ -144,8 +159,9 @@ def detect(image: Image.Image) -> dict:
     dark = (rgb[y:y + h, x:x + w].max(axis=2) < DARK) & opaque[y:y + h, x:x + w] & filled
     min_area = max(8, 60 * (w / 383) ** 2)
     blobs = [c for c in components(dark) if c.area > min_area]
-    eyes = sorted([b for b in blobs if b.h > 0.045 * h and b.w < 0.3 * w and b.cy < 0.72 * h],
-                  key=lambda b: -b.area)[:2]
+    eye_cands = sorted([b for b in blobs if b.h > 0.045 * h and b.w < 0.3 * w and b.cy < 0.72 * h],
+                       key=lambda b: -b.area)[:8]
+    eyes = _eye_pair(eye_cands, h)
     if len(eyes) == 2:
         eyes.sort(key=lambda b: b.cx)
         out["eyes"] = [[round(x + e.cx), round(y + e.cy)] for e in eyes]
@@ -161,5 +177,14 @@ def detect(image: Image.Image) -> dict:
     out["mouth"] = [round(mx, 1), round(my, 1)]
     out["mouth_half_width"] = round(m.w / 2, 1)
     out["mouth_box"] = [int(x + m.x), int(y + m.y), int(m.w), int(m.h)]
-    out["always_draw"] = bool(m.area / m.w > 0.06 * w)   # thick blob: the pose is drawn with an open mouth
+    # open mouth: the blob (with what its outline encloses) is on average taller than 18% of its width
+    out["always_draw"] = bool(_solid_area(m) / m.w > 0.18 * m.w)
     return out
+
+
+def _solid_area(c: Component) -> int:
+    """Area of a component with its holes filled (an outlined open mouth counts as its whole shape)."""
+    local = Component(0, 0, c.w, c.h, c.area, 0, 0, [(y - c.y, s - c.x, e - c.x) for y, s, e in c.runs])
+    m = _paint(local, (c.h, c.w))
+    holes = sum(h.area for h in components(~m) if h.x > 0 and h.y > 0 and h.x + h.w < c.w and h.y + h.h < c.h)
+    return c.area + holes

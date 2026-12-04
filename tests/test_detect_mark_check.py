@@ -172,3 +172,4 @@ def test_check_contact_sheet(mascot_dir, tmp_path):
     r = subprocess.run([sys.executable, "-m", "maskot", "check", str(mascot_dir), "-o", str(out)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert Image.open(out).size == sheet.size
+
