@@ -83,7 +83,9 @@ maskot render plan.json -o part.mp4 --from 12 --to 20 --no-audio
 - Paths are relative to the plan file. `words` and `background` are optional; without `audio`, set `duration`.
 - A shot lasts until the next one. Before the first shot, and in a shot with no mascots, the frame is empty.
 - `layout` is a name (`maskot layouts` lists them) or `[x, y, scale, tilt]` for the head centre in a
-  1920x1080 frame; everything scales to the output size. Scale 1 draws the head 383 px wide; tilt is in
+  1920x1080 frame. Positions follow the output's width and height, but the mascot's size scales by the
+  smaller of the two factors, so in vertical sizes (1080x1920) it comes out smaller; to size it there, use
+  explicit `[x, y, scale, tilt]` layouts. Scale 1 draws the head 383 px wide at 1920x1080; tilt is in
   degrees, counter-clockwise.
 - `delay` makes a copy appear later than the cut, `mute` keeps a copy's mouth still, `mascot` on an entry
   puts a second character in the same plan.

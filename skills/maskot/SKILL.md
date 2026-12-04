@@ -35,7 +35,10 @@ You turn a script (and, when available, word timings) into `plan.json`. maskot r
   two consecutive shots unless the layout changes.
 - **Poses drawn with an open mouth** (`always_draw: true`) suit loud moments; avoid them in quiet stretches.
 
-## Layouts (1920x1080 reference, scaled to any size)
+## Layouts (1920x1080 reference)
+
+Positions follow the output size; the mascot's size scales by the smaller of the width and height
+factors, so for vertical video (1080x1920) use explicit `[x, y, scale, tilt]` layouts with a larger scale.
 
 | name | head centre x, y | scale | tilt | use |
 | --- | --- | --- | --- | --- |

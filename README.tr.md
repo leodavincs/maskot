@@ -66,8 +66,10 @@ maskot render plan.json -o part.mp4 --from 12 --to 20 --no-audio
 - Yollar plan dosyasına göredir. `words` ve `background` isteğe bağlıdır; `audio` yoksa `duration` verin.
 - Bir çekim bir sonrakine kadar sürer. İlk çekimden önce ve maskotsuz bir çekimde kare boştur.
 - `layout` ya bir addır (`maskot layouts` hepsini listeler) ya da 1920x1080 karede başın merkezi için
-  `[x, y, ölçek, eğim]`; her şey çıktı boyutuna göre ölçeklenir. Ölçek 1 başı 383 piksel genişlikte çizer,
-  eğim saat yönünün tersine derecedir.
+  `[x, y, ölçek, eğim]`. Konumlar çıktının genişliğine ve yüksekliğine uyar, ama maskotun boyu bu iki
+  oranın küçüğüyle ölçeklenir; bu yüzden dikey boyutlarda (1080x1920) daha küçük çıkar. Orada boyunu
+  ayarlamak için açık `[x, y, ölçek, eğim]` yerleşimlerini kullanın. Ölçek 1, 1920x1080 karede başı 383
+  piksel genişlikte çizer; eğim saat yönünün tersine derecedir.
 - `delay` bir kopyanın kesmeden biraz sonra gelmesini sağlar, `mute` o kopyanın ağzını kıpırdatmaz, bir
   girişteki `mascot` aynı plana ikinci bir karakter koyar.
 

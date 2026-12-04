@@ -1,7 +1,7 @@
 # maskot implementation plan
 
-Read docs/SPEC.md first. Python >= 3.10, deps: numpy, Pillow; ffmpeg on PATH. Package `maskot/` (src-less), console script `maskot`.
-TDD: write the test, see it fail, implement, see it pass, commit (author is already configured in this repo; never change it).
+The what and why are in docs/SPEC.md. Python >= 3.10, deps: numpy, Pillow; ffmpeg on PATH. Package `maskot/` (src-less), console script `maskot`.
+Built test first: a failing test, then the code, one commit per task.
 Small focused files. No network. No absolute paths in committed files. English code, comments, CLI and docs; README.tr.md is the only Turkish file.
 
 ## Global constraints
@@ -45,7 +45,7 @@ Small focused files. No network. No absolute paths in committed files. English c
    word, median hold about 0.6 to 2 s, big-left with content on the other side, corner when content is full screen, close-up for emphasis about
    2 s then back, multiples rare and arriving 0.2 to 0.5 s apart, upside-down is optional spice, keep the mascot off screen about a third of the time;
    plan.json schema with a full example). CONTRIBUTING.md short.
-10. **Verify**: full pytest green; render examples/blob plan to mp4 and mov; extract a contact sheet of 12 frames and LOOK at it; run
+10. **Verify**: full pytest green; render examples/blob plan to mp4 and mov; check a contact sheet of 12 frames by eye; run
     `python -m compileall`; grep the tree for absolute home paths, e-mail addresses and non-ASCII identifiers; write docs/STATUS.md with what
     works, what was not done, known limits.
 
