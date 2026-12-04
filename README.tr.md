@@ -1,4 +1,13 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/maskot-lockup-dark.svg">
+    <img src="docs/assets/maskot-lockup-light.svg" alt="maskot" width="300">
+  </picture>
+</p>
+
 # maskot
+
+[English](README.md) | **Türkçe**
 
 Düz çizilmiş 2D bir maskotu, elinizdeki sıradan poz PNG'lerinden konuşturur ve ekranda yerden yere taşır.
 Kemik kurmak yok, render sırasında yapay zeka üretimi yok, yeni çizim yok. Karakterinizin birkaç pozunu

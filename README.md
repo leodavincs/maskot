@@ -1,4 +1,13 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/maskot-lockup-dark.svg">
+    <img src="docs/assets/maskot-lockup-light.svg" alt="maskot" width="300">
+  </picture>
+</p>
+
 # maskot
+
+**English** | [Türkçe](README.tr.md)
 
 Make a flat 2D mascot talk and move around the frame from ordinary pose PNGs.
 No rigging, no AI generation at render time, no new drawings: you bring a few poses of your character,
