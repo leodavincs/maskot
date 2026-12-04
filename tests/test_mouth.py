@@ -98,3 +98,13 @@ def test_images_mode_with_partial_set_falls_back_to_nearest_available():
     imgs = {"a": Image.new("RGBA", (10, 10)), "rest": Image.new("RGBA", (10, 10))}
     assert nearest_mouth_image(SHAPES["O"], imgs) == "a"
     assert nearest_mouth_image(SHAPES["M"], imgs) == "rest"
+
+
+def test_cover_edge_leaves_no_halo():
+    # on a flat skin area the cover patch must be invisible: no ringing at its border
+    flat = Image.new("RGBA", (200, 200), SKIN + (255,))
+    pose = make_pose(flat, mouth=(100, 100), half=40, box=(60, 97, 80, 6))
+    out = np.asarray(draw_mouth(pose, Shape(0.4, 0.3, 1.0, 0.0), Style())).astype(int)
+    far = np.ones((200, 200), bool)
+    far[70:135, 75:126] = False      # the drawn mouth itself
+    assert np.abs(out[far][:, :3] - np.array(SKIN)).max() <= 1

@@ -107,7 +107,7 @@ def _draw_mode(pose: Pose, shape: Shape, style: Style) -> Image.Image:
                          fill=tuple(style.teeth_color) + (255,))
         patch.paste(inside, (0, 0), mask)
         d.line(pts + [pts[0]], fill=ink, width=lw, joint="curve")
-    patch = patch.resize((x1 - x0, y1 - y0), Image.LANCZOS)
+    patch = patch.resize((x1 - x0, y1 - y0), Image.BOX)   # exact 3x average: no ringing halo at the cover edge
     return _composite(pose, patch, x0, y0)
 
 
@@ -139,7 +139,7 @@ def _images_mode(pose: Pose, shape: Shape, style: Style, images: dict) -> Image.
     k = SUPERSAMPLE
     cover = Image.new("RGBA", ((x1 - x0) * k, (y1 - y0) * k), (0, 0, 0, 0))
     _draw_cover(ImageDraw.Draw(cover), pose, x0, y0, k)
-    patch = cover.resize((x1 - x0, y1 - y0), Image.LANCZOS)
+    patch = cover.resize((x1 - x0, y1 - y0), Image.BOX)
     patch.alpha_composite(mouth_img, (mx0 - x0, my0 - y0))
     return _composite(pose, patch, x0, y0)
 

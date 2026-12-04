@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>maskot mark</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #f4efe6; --ink: #222; --head: #1e6fd9; --mouth: #d92b2b; --muted: #777; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  button { font: inherit; padding: 5px 10px; border: 1px solid #bbb; background: #fff; border-radius: 6px; cursor: pointer; }
+  button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  main { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+  #wrap { position: relative; background: repeating-conic-gradient(#e6e1d8 0 25%, #fbf8f2 0 50%) 0 0 / 24px 24px; border: 1px solid #ccc; }
+  canvas { display: block; cursor: crosshair; }
+  aside { min-width: 240px; max-width: 320px; }
+  ol { padding-left: 18px; margin: 6px 0 12px; }
+  li.done { color: var(--muted); text-decoration: line-through; }
+  #list { list-style: none; padding: 0; margin: 0; max-height: 50vh; overflow: auto; }
+  #list li { padding: 3px 6px; border-radius: 4px; cursor: pointer; }
+  #list li.cur { background: #fff; outline: 1px solid #bbb; }
+  .ok::before { content: "\2713  "; color: #2a8a2a; }
+  .no::before { content: "\2022  "; color: var(--mouth); }
+  .auto::after { content: "  (auto, confirm)"; color: #b07a00; font-size: 12px; }
+  #status { color: var(--muted); min-height: 1.4em; }
+  kbd { background: #fff; border: 1px solid #ccc; border-radius: 3px; padding: 0 4px; font-size: 12px; }
+  img#preview { max-width: 100%; display: none; margin-top: 8px; border: 1px solid #ccc; background: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>maskot mark</h1>
+  <button id="prev" title="previous pose (Left arrow)">&larr; prev</button>
+  <span id="title"></span>
+  <button id="next" title="next pose (Right arrow)">next &rarr;</button>
+  <button id="modeHead" title="drag a box around the head (H)">1. head box</button>
+  <button id="modeMouth" title="click the two mouth corners (M)">2. mouth corners</button>
+  <label><input type="checkbox" id="always"> always draw mouth <kbd>D</kbd></label>
+  <button id="confirm" title="accept the automatic marks (Enter)">confirm</button>
+  <button id="previewBtn" title="show a test mouth (P)">preview</button>
+</header>
+<main>
+  <div id="wrap"><canvas id="c" width="10" height="10"></canvas></div>
+  <aside>
+    <ol id="steps">
+      <li id="s1">Drag a box around the head (forehead to chin, ear to ear).</li>
+      <li id="s2">Click the left mouth corner, then the right one.</li>
+      <li>Tick "always draw" if this pose is drawn with an open mouth.</li>
+    </ol>
+    <p>Keys: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> pose, <kbd>H</kbd> head, <kbd>M</kbd> mouth, <kbd>D</kbd> always draw,
+      <kbd>Enter</kbd> confirm, <kbd>P</kbd> preview.</p>
+    <p id="status"></p>
+    <ul id="list"></ul>
+    <img id="preview" alt="mouth preview">
+  </aside>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const cv = $("c"), ctx = cv.getContext("2d");
+let poses = [], idx = 0, img = new Image(), k = 1, mode = "head", drag = null, corners = [], showPreview = false;
+
+function cur() { return poses[idx]; }
+function status(t) { $("status").textContent = t; }
+
+async function load() {
+  const r = await fetch("/api/poses");
+  const d = await r.json();
+  poses = d.poses;
+  renderList();
+  show(0);
+}
+
+function renderList() {
+  const ul = $("list"); ul.textContent = "";
+  poses.forEach((p, i) => {
+    const li = document.createElement("li");
+    li.textContent = p.name;
+    li.className = (p.complete ? "ok" : "no") + (p.auto ? " auto" : "") + (i === idx ? " cur" : "");
+    li.onclick = () => show(i);
+    ul.appendChild(li);
+  });
+}
+
+function show(i) {
+  if (!poses.length) return;
+  idx = (i + poses.length) % poses.length;
+  const p = cur();
+  $("title").textContent = `${p.name}  (${idx + 1}/${poses.length})`;
+  $("always").checked = p.always_draw;
+  corners = [];
+  setMode(p.head ? "mouth" : "head");
+  img = new Image();
+  img.onload = () => { fit(); draw(); };
+  img.src = "/pose?name=" + encodeURIComponent(p.name) + "&v=" + Date.now();
+  renderList();
+  updatePreview();
+}
+
+function fit() {
+  const maxW = Math.max(300, window.innerWidth - 380), maxH = Math.max(300, window.innerHeight - 110);
+  k = Math.min(maxW / img.width, maxH / img.height, 2);
+  cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+}
+
+function setMode(m) {
+  mode = m;
+  $("modeHead").classList.toggle("on", m === "head");
+  $("modeMouth").classList.toggle("on", m === "mouth");
+  const p = cur();
+  $("s1").className = p && p.head ? "done" : "";
+  $("s2").className = p && p.mouth_left ? "done" : "";
+}
+
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (img.complete && img.width) ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  const p = cur(); if (!p) return;
+  const box = drag ? drag : (p.head ? { x: p.head[0], y: p.head[1], w: p.head[2], h: p.head[3] } : null);
+  if (box) {
+    ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue("--head"); ctx.lineWidth = 2;
+    ctx.strokeRect(box.x * k, box.y * k, box.w * k, box.h * k);
+    ctx.beginPath(); ctx.arc((box.x + box.w / 2) * k, (box.y + box.h / 2) * k, 4, 0, 7); ctx.stroke();
+  }
+  const pts = corners.length ? corners : (p.mouth_left ? [p.mouth_left, p.mouth_right] : []);
+  ctx.strokeStyle = ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--mouth");
+  pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x * k, y * k, 5, 0, 7); ctx.fill(); });
+  if (pts.length === 2) { ctx.beginPath(); ctx.moveTo(pts[0][0] * k, pts[0][1] * k); ctx.lineTo(pts[1][0] * k, pts[1][1] * k); ctx.stroke(); }
+}
+
+function pos(ev) {
+  const r = cv.getBoundingClientRect();
+  return [Math.round((ev.clientX - r.left) / k), Math.round((ev.clientY - r.top) / k)];
+}
+
+async function save(body) {
+  const p = cur();
+  status("saving...");
+  try {
+    const r = await fetch("/api/pose?name=" + encodeURIComponent(p.name), {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) { status("not saved: " + (d.error || r.status)); return; }
+    poses[idx] = d;
+    status("saved " + new Date().toLocaleTimeString());
+    renderList(); setMode(mode); draw(); updatePreview();
+  } catch (e) { status("not saved: " + e); }
+}
+
+function updatePreview() {
+  const el = $("preview"), p = cur();
+  el.style.display = showPreview && p && p.complete ? "block" : "none";
+  if (showPreview && p && p.complete) el.src = "/preview?name=" + encodeURIComponent(p.name) + "&shape=A&v=" + Date.now();
+}
+
+cv.addEventListener("mousedown", (ev) => {
+  if (mode !== "head") return;
+  const [x, y] = pos(ev); drag = { x0: x, y0: y, x, y, w: 0, h: 0 };
+});
+cv.addEventListener("mousemove", (ev) => {
+  if (!drag) return;
+  const [x, y] = pos(ev);
+  drag.x = Math.min(drag.x0, x); drag.y = Math.min(drag.y0, y);
+  drag.w = Math.abs(x - drag.x0); drag.h = Math.abs(y - drag.y0); draw();
+});
+window.addEventListener("mouseup", () => {
+  if (!drag) return;
+  const b = drag; drag = null; dragEnded = Date.now();
+  if (b.w > 4 && b.h > 4) { save({ head: [b.x, b.y, b.w, b.h] }); setMode("mouth"); } else draw();
+});
+let dragEnded = 0;
+cv.addEventListener("click", (ev) => {
+  if (mode !== "mouth" || Date.now() - dragEnded < 300) return;  // the click that ends a head drag is not a corner
+  corners.push(pos(ev)); draw();
+  if (corners.length === 2) { const [l, r] = corners; corners = []; save({ mouth_left: l, mouth_right: r }); }
+});
+$("prev").onclick = () => show(idx - 1);
+$("next").onclick = () => show(idx + 1);
+$("modeHead").onclick = () => setMode("head");
+$("modeMouth").onclick = () => { corners = []; setMode("mouth"); };
+$("always").onchange = (ev) => save({ always_draw: ev.target.checked });
+$("confirm").onclick = () => save({ confirm: true });
+$("previewBtn").onclick = () => { showPreview = !showPreview; $("previewBtn").classList.toggle("on", showPreview); updatePreview(); };
+window.addEventListener("keydown", (ev) => {
+  if (ev.target.tagName === "INPUT" && ev.key !== "Enter") return;
+  if (ev.key === "ArrowRight") show(idx + 1);
+  else if (ev.key === "ArrowLeft") show(idx - 1);
+  else if (ev.key === "h" || ev.key === "H") setMode("head");
+  else if (ev.key === "m" || ev.key === "M") { corners = []; setMode("mouth"); }
+  else if (ev.key === "d" || ev.key === "D") { $("always").checked = !$("always").checked; save({ always_draw: $("always").checked }); }
+  else if (ev.key === "Enter") save({ confirm: true });
+  else if (ev.key === "p" || ev.key === "P") $("previewBtn").click();
+});
+window.addEventListener("resize", () => { if (img.width) { fit(); draw(); } });
+load().catch((e) => status("could not load poses: " + e));
+</script>
+</body>
+</html>

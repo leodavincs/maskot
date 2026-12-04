@@ -27,6 +27,18 @@ def _not_implemented(args: argparse.Namespace) -> int:
     return 1
 
 
+def cmd_mark(args: argparse.Namespace) -> int:
+    from .mark import serve
+    serve(args.mascot_dir, port=args.port, auto=args.auto, open_browser=not args.no_open)
+    return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    from .check import write_check
+    print(write_check(args.mascot_dir, args.output))
+    return 0
+
+
 def cmd_render(args: argparse.Namespace) -> int:
     from .plan import load_plan
     from .render import render
@@ -43,12 +55,16 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", metavar="command")
 
     s = sub.add_parser("mark", help="mark head box and mouth on every pose in a local page")
-    s.add_argument("mascot_dir")
-    s.set_defaults(func=_not_implemented)
+    s.add_argument("mascot_dir", help="folder with poses/*.png")
+    s.add_argument("--auto", action="store_true", help="detect head and mouth first; the page then only asks to confirm")
+    s.add_argument("--port", type=int, default=0, help="port on 127.0.0.1 (default: a free one)")
+    s.add_argument("--no-open", action="store_true", help="print the URL but do not open a browser")
+    s.set_defaults(func=cmd_mark)
 
     s = sub.add_parser("check", help="write a contact sheet with the marks drawn on every pose")
     s.add_argument("mascot_dir")
-    s.set_defaults(func=_not_implemented)
+    s.add_argument("-o", "--output", help="PNG to write (default: <mascot_dir>/check.png)")
+    s.set_defaults(func=cmd_check)
 
     s = sub.add_parser("say", help="one pose talking over an audio file")
     s.add_argument("mascot_dir")
