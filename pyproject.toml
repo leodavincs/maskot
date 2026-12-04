@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maskot"
+version = "0.1.0"
+description = "Make a flat 2D mascot talk and move around the frame from ordinary pose PNGs, driven by a plan file."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["numpy", "Pillow"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video",
+]
+
+[project.optional-dependencies]
+whisper = ["faster-whisper"]
+test = ["pytest"]
+
+[project.scripts]
+maskot = "maskot.cli:main"
+
+[tool.setuptools]
+packages = ["maskot", "maskot.rules"]
+
+[tool.setuptools.package-data]
+maskot = ["web/*.html"]
